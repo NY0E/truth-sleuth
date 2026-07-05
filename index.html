@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Truth Sleuths · Detective Agency</title>
+<meta name="description" content="Spot the sneaky tricks. Crack the case. A game about logical fallacies for young detectives." />
+<meta name="theme-color" content="#1E2749" />
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="icon-192.png" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;800&family=Special+Elite&display=swap');
+
+:root{
+  --ink:#1E2749;
+  --ink-2:#28325C;
+  --paper:#FBF3E4;
+  --kraft:#D7A868;
+  --brass:#F0A93B;
+  --string:#E14B4B;
+  --green:#3FA672;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  min-height:100vh;
+  background:
+    radial-gradient(1200px 500px at 50% -10%, #35407A 0%, transparent 60%),
+    var(--ink);
+  color:var(--paper);
+  font-family:'Nunito',sans-serif;
+  padding-bottom:60px;
+  -webkit-tap-highlight-color:transparent;
+}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;padding-top:calc(14px + env(safe-area-inset-top))}
+.brand{background:none;border:none;color:var(--brass);font-family:'Baloo 2',cursive;font-weight:800;font-size:1.15rem;cursor:pointer;display:flex;gap:8px;align-items:center}
+.rank-chip{font-family:'Special Elite',monospace;font-size:.75rem;letter-spacing:.08em;border:1.5px dashed var(--brass);color:var(--brass);border-radius:999px;padding:5px 12px}
+
+.stage{max-width:680px;margin:0 auto;padding:8px 18px}
+.center{display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px}
+
+.agency-sign{margin-top:26px;padding:26px 40px;border:3px solid var(--brass);border-radius:14px;background:linear-gradient(180deg,var(--ink-2),var(--ink));box-shadow:0 0 0 6px rgba(240,169,59,.12),0 18px 40px rgba(0,0,0,.4)}
+.sign-eyebrow{font-family:'Special Elite',monospace;font-size:.65rem;letter-spacing:.25em;color:var(--kraft);margin-bottom:6px}
+.agency-sign h1{font-family:'Baloo 2',cursive;font-weight:800;font-size:clamp(2.6rem,9vw,4rem);line-height:.95;color:var(--brass);text-shadow:0 3px 0 rgba(0,0,0,.35)}
+.sign-sub{font-family:'Special Elite',monospace;letter-spacing:.35em;font-size:.8rem;margin-top:8px;color:var(--paper)}
+.tagline{max-width:420px;opacity:.9}
+.wanted-strip{display:flex;gap:8px}
+.mini-poster{width:44px;height:54px;border-radius:6px;background:var(--paper);display:flex;align-items:center;justify-content:center;font-size:1.3rem;box-shadow:0 3px 0 rgba(0,0,0,.3);transform:rotate(-2deg)}
+.mini-poster:nth-child(even){transform:rotate(2deg)}
+.mini-poster.locked{background:#8e86748c;filter:grayscale(1)}
+
+.btn{font-family:'Baloo 2',cursive;font-weight:700;font-size:1rem;border:none;border-radius:12px;padding:12px 20px;cursor:pointer;transition:transform .12s ease}
+.btn:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.btn:hover:not(:disabled){transform:translateY(-2px)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--brass);color:var(--ink);box-shadow:0 4px 0 #b57d20}
+.btn.ghost{background:transparent;color:var(--paper);border:2px solid rgba(251,243,228,.4)}
+.btn.danger{background:var(--string);color:#fff;box-shadow:0 4px 0 #a83232}
+.btn.tiny{padding:7px 12px;font-size:.85rem;border-radius:9px}
+.btn-row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+
+.folder{position:relative;background:var(--paper);color:var(--ink);border-radius:6px 14px 14px 14px;padding:34px 28px 26px;max-width:540px;text-align:left;box-shadow:0 16px 34px rgba(0,0,0,.45);margin-top:30px}
+.folder-tab{position:absolute;top:-22px;left:0;background:var(--kraft);color:var(--ink);font-family:'Special Elite',monospace;font-size:.7rem;letter-spacing:.2em;padding:5px 16px;border-radius:8px 8px 0 0}
+.folder h2{font-family:'Baloo 2',cursive;font-size:1.7rem;margin:10px 0 10px}
+.folder p{line-height:1.55}
+.stamp{position:absolute;top:14px;right:16px;font-family:'Special Elite',monospace;color:var(--string);border:2.5px solid var(--string);border-radius:6px;padding:3px 10px;font-size:.8rem;transform:rotate(6deg);opacity:.85}
+.big-stamp{position:static;display:inline-block;margin-bottom:10px;font-size:1.1rem;transform:rotate(-3deg)}
+.folder.win .big-stamp{color:var(--green);border-color:var(--green)}
+.brief-hint{margin:16px 0;padding:12px 14px;background:rgba(240,169,59,.18);border-left:4px solid var(--brass);border-radius:6px;font-size:.92rem}
+.folder .btn{margin-top:6px}
+.bonus{margin-top:16px;padding:14px;background:rgba(30,39,73,.07);border-radius:10px}
+.bonus-label{font-family:'Special Elite',monospace;font-size:.7rem;letter-spacing:.2em;color:var(--string);margin-bottom:6px}
+.all-clear{font-family:'Baloo 2',cursive;font-weight:700;color:var(--green)}
+
+.hud{display:flex;align-items:center;gap:12px;margin:8px 0 14px;flex-wrap:wrap}
+.charges{display:flex;gap:2px}
+.chg{filter:grayscale(1);opacity:.35;font-size:1.15rem}
+.chg.on{filter:none;opacity:1}
+.clue-count{font-family:'Special Elite',monospace;font-size:.8rem;color:var(--brass);margin-right:auto}
+
+.suspect-tabs{display:flex;gap:8px}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--ink-2);border:2px solid transparent;color:var(--paper);border-radius:12px 12px 0 0;padding:10px 6px 8px;cursor:pointer;font-family:'Baloo 2',cursive;font-weight:700}
+.tab .face{font-size:1.5rem}
+.tab.active{background:var(--paper);color:var(--ink)}
+
+.interview-card{background:var(--paper);color:var(--ink);border-radius:0 0 14px 14px;padding:20px;box-shadow:0 14px 30px rgba(0,0,0,.4)}
+.suspect-head{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+.portrait{width:52px;height:52px;border-radius:50%;background:var(--ink);display:flex;align-items:center;justify-content:center;font-size:1.6rem;flex-shrink:0}
+.portrait.big{width:70px;height:70px;font-size:2.1rem;margin:0 auto 8px}
+.s-name{font-family:'Baloo 2',cursive;font-weight:800;font-size:1.15rem}
+.s-intro{font-size:.85rem;opacity:.75}
+.speech{line-height:1.75;font-size:1.02rem}
+.seg{display:inline;background:none;border:none;font:inherit;color:inherit;cursor:pointer;text-align:left;padding:1px 2px;border-radius:4px}
+.seg.hinted{text-decoration:underline wavy var(--string) 2px;text-underline-offset:4px}
+.seg.hinted:hover,.seg.quiet:hover{background:rgba(240,169,59,.3)}
+.seg:focus-visible{outline:2px solid var(--string);outline-offset:2px}
+.seg.caught{background:rgba(63,166,114,.18);text-decoration:none}
+.caught-tag{display:inline-block;margin-left:6px;font-family:'Special Elite',monospace;font-size:.7rem;color:var(--green);border:1.5px solid var(--green);border-radius:6px;padding:1px 6px;transform:rotate(-1deg)}
+
+.overlay{position:fixed;inset:0;background:rgba(15,20,42,.75);display:flex;align-items:center;justify-content:center;padding:18px;z-index:20}
+.modal{background:var(--paper);color:var(--ink);border-radius:16px;padding:22px;max-width:520px;width:100%;max-height:88vh;overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.modal-eyebrow{font-family:'Special Elite',monospace;font-size:.7rem;letter-spacing:.22em;color:var(--string);margin-bottom:10px}
+.modal blockquote{font-style:italic;border-left:4px solid var(--kraft);padding-left:12px;margin-bottom:14px;line-height:1.5}
+.modal-q{font-family:'Baloo 2',cursive;font-weight:800;margin-bottom:12px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.fallacy-card{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:12px;cursor:pointer;font-family:'Nunito',sans-serif;transition:transform .1s ease}
+.fallacy-card:hover{transform:translateY(-2px);border-color:var(--brass);box-shadow:0 4px 0 var(--brass)}
+.fallacy-card.fair{grid-column:1 / -1;border-style:dashed}
+.fc-emoji{font-size:1.4rem}
+.fc-name{font-family:'Baloo 2',cursive;font-weight:800;font-size:.95rem}
+.fc-def{font-size:.78rem;opacity:.8;line-height:1.35}
+
+.modal.board{background:#B98A54;background-image:radial-gradient(rgba(0,0,0,.12) 1.5px, transparent 1.5px);background-size:14px 14px}
+.pins{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.pin-note{background:var(--paper);border-radius:4px;padding:14px 12px 12px;position:relative;transform:rotate(-1.5deg);box-shadow:0 5px 10px rgba(0,0,0,.3);font-size:.85rem}
+.pin-note:nth-child(even){transform:rotate(1.8deg)}
+.pin{position:absolute;top:-10px;left:50%;transform:translateX(-50%)}
+.pin-who{font-family:'Baloo 2',cursive;font-weight:800;margin-bottom:2px}
+.empty{background:var(--paper);border-radius:8px;padding:16px;margin-bottom:14px;font-size:.9rem}
+
+.accuse-title{font-family:'Baloo 2',cursive;font-size:1.8rem;margin-top:18px}
+.accuse-sub{max-width:440px;opacity:.85}
+.accuse-grid{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.accuse-card{background:var(--paper);color:var(--ink);border:none;border-radius:14px;padding:18px 22px;cursor:pointer;width:150px;transition:transform .12s ease;box-shadow:0 6px 0 rgba(0,0,0,.35)}
+.accuse-card:hover{transform:translateY(-4px)}
+.s-clues{font-family:'Special Elite',monospace;font-size:.7rem;color:var(--string);margin-top:4px}
+
+.guide-title{font-family:'Baloo 2',cursive;font-size:1.7rem;margin-top:10px;text-align:center}
+.guide-sub{text-align:center;opacity:.85;margin:6px auto 18px;max-width:440px}
+.poster-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.poster{background:var(--paper);color:var(--ink);border:none;border-radius:8px;padding:16px 14px;text-align:center;box-shadow:0 6px 14px rgba(0,0,0,.35);transform:rotate(-.8deg);cursor:pointer;font-family:'Nunito',sans-serif}
+.poster:nth-child(even){transform:rotate(.9deg)}
+.poster.locked{filter:grayscale(.9);opacity:.7;cursor:default}
+.poster-head{font-family:'Special Elite',monospace;letter-spacing:.35em;font-size:.75rem;color:var(--string);border-bottom:2px solid var(--string);padding-bottom:5px;margin-bottom:8px}
+.poster-emoji{font-size:2.3rem;margin-bottom:4px}
+.poster-name{font-family:'Baloo 2',cursive;font-weight:800;font-size:1rem}
+.poster-real{font-family:'Special Elite',monospace;font-size:.65rem;letter-spacing:.1em;opacity:.7;margin-bottom:6px}
+.poster-def{font-size:.78rem;line-height:1.4;margin-bottom:6px}
+.poster-ex{font-size:.74rem;font-style:italic;opacity:.75;margin-bottom:6px}
+.poster-tip{font-size:.74rem;background:rgba(63,166,114,.15);border-radius:6px;padding:6px}
+
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--paper);color:var(--ink);border-radius:12px;padding:12px 18px;font-weight:700;box-shadow:0 10px 26px rgba(0,0,0,.5);z-index:30;max-width:90vw;text-align:center;animation:pop .18s ease}
+.toast.good{border-left:6px solid var(--green)}
+.toast.bad{border-left:6px solid var(--string)}
+@keyframes pop{from{transform:translateX(-50%) translateY(8px);opacity:0}to{transform:translateX(-50%) translateY(0);opacity:1}}
+
+.reset-link{background:none;border:none;color:rgba(251,243,228,.5);font-size:.75rem;cursor:pointer;text-decoration:underline;margin-top:26px;font-family:'Nunito',sans-serif}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation:none!important;transition:none!important}
+}
+@media (max-width:520px){
+  .cards{grid-template-columns:1fr}
+  .pins{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <button class="brand" onclick="TS.go('title')">🔍 <span>Truth Sleuths</span></button>
+  <div class="rank-chip" id="rank-chip"></div>
+</header>
+<div id="app"></div>
+<div id="toast-slot"></div>
+
+<script>
+/* ================================================================
+   THE SNEAKY SIX
+================================================================ */
+const FALLACIES = {
+  bandwagon: {
+    villain: "The Bandwagon Bandit", real: "Bandwagon", emoji: "🎪",
+    def: "Says something must be true because everybody believes it.",
+    tip: "Lots of people believing something doesn't make it true. Ask for real evidence!",
+    example: "\"Everyone says the new kid did it, so it must be true.\""
+  },
+  adhominem: {
+    villain: "The Name-Caller", real: "Ad Hominem", emoji: "🎭",
+    def: "Attacks the person instead of their idea.",
+    tip: "Even someone you don't like can be right. Judge the idea, not the person.",
+    example: "\"Don't listen to Sam. Sam collects bugs and that's weird.\""
+  },
+  strawman: {
+    villain: "The Word Twister", real: "Strawman", emoji: "🌪️",
+    def: "Twists what someone said into something sillier and easier to attack.",
+    tip: "Ask: is that really what they said? Repeat their idea back fairly first.",
+    example: "\"You want a hall monitor? So you think we're all criminals?!\""
+  },
+  falsecause: {
+    villain: "The Mix-Up Fox", real: "False Cause", emoji: "🦊",
+    def: "Thinks that because one thing happened first, it caused the second thing.",
+    tip: "Two things happening in a row doesn't prove one caused the other.",
+    example: "\"I wore my lucky socks and we won. My socks won the game!\""
+  },
+  authority: {
+    villain: "The Big Shot", real: "Appeal to Authority", emoji: "🎩",
+    def: "Says it must be true just because someone famous or important said so.",
+    tip: "Important people can be wrong too. Ask what evidence they have.",
+    example: "\"A famous player uses this toothpaste, so it must be the best.\""
+  },
+  slipperyslope: {
+    villain: "The Slippery Slug", real: "Slippery Slope", emoji: "🐌",
+    def: "Claims one small thing will slide all the way into a total disaster.",
+    tip: "Ask: does step one really have to lead to the disaster? Usually it doesn't.",
+    example: "\"If we skip one practice, we'll lose every game forever!\""
+  },
+  falsedilemma: {
+    villain: "The Either-Or Ogre", real: "False Dilemma", emoji: "👹",
+    def: "Pretends there are only two choices when there are really more.",
+    tip: "When someone says 'either this or that,' hunt for choice number three. It's usually hiding nearby.",
+    example: "\"Either you share your whole lunch, or you're not really my friend.\""
+  },
+  redherring: {
+    villain: "The Red Herring", real: "Red Herring", emoji: "🐟",
+    def: "Drags the conversation to a different topic so you forget the real question.",
+    tip: "Ask: does this answer the question we started with? If not, toss the fish back and re-ask.",
+    example: "\"Did I finish my homework? Well, did YOU know sharks existed before trees?\""
+  },
+  hastygen: {
+    villain: "The Hasty Hare", real: "Hasty Generalization", emoji: "🐇",
+    def: "Judges a whole group after seeing only one or two examples.",
+    tip: "One or two examples aren't enough to judge everybody. Slow down and get more evidence.",
+    example: "\"My cousin's dog barked at me once, so all dogs are mean.\""
+  }
+};
+const FALLACY_IDS = Object.keys(FALLACIES);
+
+/* ================================================================
+   CASE TEMPLATES
+   Roles get randomly assigned to characters from each case's pool,
+   so whodunit changes between plays. Text uses {roleKey} tokens.
+   Trick segments have `variants` (one is picked per playthrough).
+================================================================ */
+const CASE_TEMPLATES = [
+  {
+    id: "cupcakes", num: "001", title: "The Missing Cupcake Case", hinted: true,
+    brief: "Twelve cupcakes for the class bake sale vanished from Room 12 between 3:00 and 3:30. Three students were nearby. Interview each suspect, tap the sneaky arguments, and figure out who's hiding something.",
+    lesson: "{culprit} used two sneaky tricks to point the finger at other people. Honest suspects usually give facts you can check, like {honest}'s practice alibi. When someone piles on tricks instead of facts, ask yourself why.",
+    bonusLesson: "Did you notice? {tangler} blamed {culprit} for a bad reason (the Mix-Up Fox), even though {culprit} really was guilty. A right answer built on a bad reason is still bad detective work. Great sleuths want good reasons AND right answers.",
+    pool: [
+      { name: "Jordan", emoji: "🧢" }, { name: "Alex", emoji: "⚽" },
+      { name: "Sam", emoji: "🐞" }, { name: "Nico", emoji: "🎒" }
+    ],
+    roles: [
+      {
+        key: "culprit", guilty: true,
+        intro: "Class helper. Was in the hallway around 3:15.",
+        statement: [
+          { text: "I didn't touch those cupcakes, okay? " },
+          { fallacy: "adhominem", variants: [
+            "You should ask {tangler} about it, but honestly you can't trust {tangler}. {tangler} chews on pencils. Total weirdo.",
+            "Honestly? You can't believe a word {tangler} says. {tangler} still watches baby cartoons. What a weirdo."
+          ]},
+          { text: " Anyway, it wasn't me. " },
+          { fallacy: "bandwagon", variants: [
+            "Besides, basically everybody in class already thinks {honest} took them, so it was obviously {honest}.",
+            "Look, half the class is already saying {honest} did it. That many kids can't be wrong."
+          ]}
+        ]
+      },
+      {
+        key: "honest", guilty: false,
+        intro: "Bake sale volunteer. Left for practice at 3:05.",
+        statement: [
+          { text: "I was at soccer practice from 3:05 until 4:00. Coach Kim checked me in, so you can ask them. " },
+          { text: "The cupcakes were still on the table when I grabbed my bag. Whatever happened, it happened after 3:05." }
+        ]
+      },
+      {
+        key: "tangler", guilty: false,
+        intro: "Stayed to finish a science poster until 3:30.",
+        statement: [
+          { text: "I was gluing my poster the whole time, I promise. " },
+          { fallacy: "falsecause", variants: [
+            "But listen: {culprit} went to the hallway, and right after {culprit} came back, the cupcakes were gone. Came back, then gone. So {culprit} taking them is the only explanation.",
+            "Here's the thing though. The cupcakes disappeared right after {culprit} got back from the hallway. Right after! So it had to be {culprit}."
+          ]}
+        ]
+      }
+    ]
+  },
+  {
+    id: "robot", num: "002", title: "The Case of the Broken Robot", hinted: false,
+    brief: "Beep, the robotics club robot, was found Monday morning with a cracked wheel. Only three club members had keys over the weekend. No highlighted clues this time, Detective. Tap any sentence that smells sneaky. Careful: honest arguments can sound weird too.",
+    lesson: "{culprit} stayed late Saturday and used two tricks to steer you away from that fact. {honest}'s log book sounded odd but it was fair reasoning, real evidence you could check. Weird is not the same as sneaky.",
+    bonusLesson: "{tangler} wasn't guilty but still used the Word Twister on {honest}'s camera idea. Innocent people use sneaky arguments too. A trick tells you the ARGUMENT is broken, not automatically that the person is guilty. That's why you collect ALL the clues before accusing.",
+    pool: [
+      { name: "Riley", emoji: "🔧" }, { name: "Casey", emoji: "🎮" },
+      { name: "Rowan", emoji: "📓" }, { name: "Jesse", emoji: "🔩" }
+    ],
+    roles: [
+      {
+        key: "culprit", guilty: true,
+        intro: "Team captain. Signed out a key for weekend practice.",
+        statement: [
+          { text: "Beep was fine when I saw it, promise. " },
+          { fallacy: "authority", variants: [
+            "Principal Ortiz already said the janitor probably bumped it, and the principal is basically always right about this kind of thing.",
+            "Mr. Lee has run this club forever, and Mr. Lee says wheels crack on their own all the time. If HE says it, that settles it."
+          ]},
+          { fallacy: "slipperyslope", variants: [
+            " And honestly, if you keep questioning club members like this, nobody will ever join a club again, and pretty soon this school will have zero clubs at all.",
+            " Keep this up and kids will quit the club, then every club, and then this school will have no clubs left at all."
+          ]}
+        ]
+      },
+      {
+        key: "tangler", guilty: false,
+        intro: "Software lead. Returned their key Friday at 5.",
+        statement: [
+          { text: "I handed my key back Friday before dinner. Mr. Lee wrote it in the key log. " },
+          { fallacy: "strawman", variants: [
+            "{honest} says we should check the hallway camera. So basically {honest} thinks we're all criminals who should be spied on around the clock. That's ridiculous and kind of insulting.",
+            "Oh, and {honest} wants to 'check the camera.' So {honest} thinks we're a gang of robot smashers now? Insulting."
+          ]}
+        ]
+      },
+      {
+        key: "honest", guilty: false,
+        intro: "Keeps the club's practice log. Left Saturday at 3.",
+        statement: [
+          { text: "{tangler} and I left together Saturday at 3, and Beep's wheel was fine. " },
+          { fairTrap: true, variants: [
+            "I know it sounds strange, but I write down every single practice in my notebook, even what snacks we had.",
+            "This sounds odd, but I log every practice in my notebook, down to who brought the snacks."
+          ]},
+          { text: " The log says one person stayed late for tournament practice. Whoever that was saw Beep last." }
+        ]
+      }
+    ]
+  },
+  {
+    id: "hamster", num: "003", title: "The Great Hamster Escape", hinted: false,
+    brief: "Nibbles the class hamster was found wandering the reading corner Friday afternoon, cage door wide open. Three students were in the room after lunch. Tap anything sneaky, and remember: strange-sounding is not the same as sneaky.",
+    lesson: "{culprit} used two tricks to make the investigation itself seem like the problem, and {culprit} was the only one in the room during silent reading. {honest} gave facts you could check: a feeding time and a latch habit.",
+    bonusLesson: "{tangler}'s argument pointed at {honest} using the Mix-Up Fox. Fed, then escaped, does not mean fed CAUSED escaped. Sneaky reasoning doesn't just protect the guilty. Sometimes it aims you at an innocent person. That's why detectives throw out trick arguments no matter who they blame.",
+    pool: [
+      { name: "Devon", emoji: "🧹" }, { name: "Kai", emoji: "🎨" },
+      { name: "Sage", emoji: "🥕" }, { name: "Bailey", emoji: "📚" }
+    ],
+    roles: [
+      {
+        key: "culprit", guilty: true,
+        intro: "This week's hamster monitor. Stayed in during silent reading.",
+        statement: [
+          { text: "The cage was fine at lunch, that's all I know. " },
+          { fallacy: "slipperyslope", variants: [
+            "And honestly, if you blame the hamster monitor every time something goes wrong, next you'll blame us for the weather, and pretty soon nobody will ever volunteer for a class job again.",
+            "Blame the monitor today, and tomorrow you'll blame us when it rains, and then no kid will ever take a class job again."
+          ]},
+          { fallacy: "bandwagon", variants: [
+            " Anyway, everyone knows {tangler} is always poking at that cage. Half the class will tell you {tangler} did it, so that pretty much settles it.",
+            " Ask anyone. Practically the whole class says {tangler} did it, and everybody can't be wrong."
+          ]}
+        ]
+      },
+      {
+        key: "tangler", guilty: false,
+        intro: "Sat nearest the cage. Went to art club at 12:30.",
+        statement: [
+          { text: "I look at Nibbles a lot, but I never open the cage. " },
+          { fallacy: "falsecause", variants: [
+            "Here's what I think happened: {honest} fed Nibbles right before lunch, and after lunch Nibbles was out. Fed, then escaped. {honest} must have left the door open.",
+            "{honest} fed Nibbles, and boom, right after that Nibbles was out. Fed, then loose. {honest} obviously left it open."
+          ]}
+        ]
+      },
+      {
+        key: "honest", guilty: false,
+        intro: "Feeds Nibbles on Fridays. Left for the library at noon.",
+        statement: [
+          { text: "I fed Nibbles at 11:50 and clicked the latch shut. " },
+          { fairTrap: true, variants: [
+            "This might sound silly, but I always double-check the latch twice, once with each hand. It's a habit from losing my gerbil in second grade.",
+            "It sounds silly, but I check that latch twice every time, once with each hand. Old habit from losing my gerbil in second grade."
+          ]},
+          { text: " After I left for the library, {culprit} was the only one in the room during silent reading." }
+        ]
+      }
+    ]
+  },
+  {
+    id: "sciencefair", num: "004", title: "The Science Fair Sabotage", hinted: false,
+    brief: "The night before judging, someone unplugged the fridge holding the prize-winning slime project, and it spoiled. A rival volcano is now the favorite to win. Tap the sneaky sentences. Watch out for honest statements that just sound unusual.",
+    lesson: "{culprit} attacked {tangler} as a person and hid behind a grown-up's reputation instead of giving checkable facts. {honest}'s time-stamped photo showed the fridge running at 5:02, and {culprit} was the only one still in the building after that.",
+    bonusLesson: "{tangler} wasn't guilty but still used the Word Twister on {honest}'s sign-in sheet idea. Wanting a sign-in sheet is not the same as calling everyone untrustworthy. When you catch yourself making someone's idea sound as extreme as possible, that's the Word Twister whispering in YOUR ear.",
+    pool: [
+      { name: "Marley", emoji: "🌋" }, { name: "Quinn", emoji: "🧪" },
+      { name: "Avery", emoji: "📸" }, { name: "Dana", emoji: "🥼" }
+    ],
+    roles: [
+      {
+        key: "culprit", guilty: true,
+        intro: "Built the rival volcano. Stayed late to 'polish' it.",
+        statement: [
+          { text: "I would never touch someone's fridge, come on. " },
+          { fallacy: "adhominem", variants: [
+            "{tangler}'s pointing at me? {tangler} still uses a light-up toothbrush. Do you really want to trust the judgment of someone like that?",
+            "{tangler} can't even keep a pencil case organized. You really want to trust {tangler}'s version of things?"
+          ]},
+          { fallacy: "authority", variants: [
+            " Besides, Ms. Patel has judged this fair for ten years, and she says projects spoil on their own all the time. If SHE says it, that's just what happened.",
+            " And Coach Rivera, who has been here forever, says fridges trip breakers all the time. If Coach says it, that's what happened."
+          ]}
+        ]
+      },
+      {
+        key: "tangler", guilty: false,
+        intro: "Co-made the slime. Went home at 4:30 with a carpool.",
+        statement: [
+          { text: "Our slime was perfect at 4:30, and the fridge was humming when I left. " },
+          { fallacy: "strawman", variants: [
+            "{honest} wants a sign-in sheet for the science room now. So basically {honest} is saying none of us can be trusted with anything ever again. That's what that means.",
+            "{honest} wants a sign-in sheet now. So we're all suspects forever, is that it? That's what {honest} is really saying."
+          ]}
+        ]
+      },
+      {
+        key: "honest", guilty: false,
+        intro: "Co-made the slime. Last of the pair to leave, at 5:02.",
+        statement: [
+          { fairTrap: true, variants: [
+            "I know I sound like a detective show, but I took a photo of our table before I left. It's time-stamped 5:02, and you can see the fridge light on in the corner.",
+            "It sounds over-the-top, but I photograph our table every day before I leave. Friday's photo is stamped 5:02, and the fridge light is on in it."
+          ]},
+          { text: " The custodian locked up at 6. Only one person was still in the building between 5:02 and 6." }
+        ]
+      }
+    ]
+  },
+  {
+    id: "tickets", num: "005", title: "The Ticket Caper", hinted: false,
+    brief: "Forty raffle tickets vanished from the talent show envelope between the 3:10 count and pickup at 3:40. This one's tough, Chief. Someone innocent is going to sound VERY suspicious. Count the tricks, but decide with the facts.",
+    lesson: "{loud} used two loud tricks and looked guilty as anything, but tricks only tell you which ARGUMENTS to throw out. {counter}'s double count put 60 tickets in the envelope at 3:10, and {holder} was the only one who touched it after that.",
+    bonusLesson: "{holder} used just one quiet trick: the Mix-Up Fox. The sneakiest suspects don't pile on tricks. They use one small one and let a louder suspect take the heat. Count tricks to clean up the evidence, then let the remaining FACTS pick the culprit.",
+    pool: [
+      { name: "Remy", emoji: "🎭" }, { name: "Charlie", emoji: "🧮" },
+      { name: "Blake", emoji: "🎟️" }, { name: "Morgan", emoji: "🎤" }
+    ],
+    roles: [
+      {
+        key: "loud", guilty: false,
+        intro: "Drama club treasurer. Loudly upset about being suspected.",
+        statement: [
+          { text: "This is so unfair. " },
+          { fallacy: "bandwagon", variants: [
+            "Literally the whole drama club is saying {holder} took them, and that many people can't all be wrong.",
+            "Everyone backstage says {holder} did it. Everyone! That settles it, doesn't it?"
+          ]},
+          { fallacy: "slipperyslope", variants: [
+            " And if teachers start searching backpacks over this, next it'll be lockers, then lunches, and then this school is basically a prison.",
+            " Search my backpack and next it's lockers, then lunchboxes, and then we're all basically in a prison."
+          ]}
+        ]
+      },
+      {
+        key: "counter", guilty: false,
+        intro: "Counted the tickets at 3:10 before heading to band.",
+        statement: [
+          { fairTrap: true, variants: [
+            "This will sound over-the-top, but I counted the tickets twice at 3:10, once forward and once backward, because I don't trust my own math. There were exactly 60.",
+            "It'll sound obsessive, but I count everything twice, forward and backward. At 3:10 there were exactly 60 tickets."
+          ]},
+          { text: " I sealed the envelope, handed it to {holder} for safekeeping, and left for band. That's the last I saw of it." }
+        ]
+      },
+      {
+        key: "holder", guilty: true,
+        intro: "Held the envelope from 3:10 until pickup at 3:40.",
+        statement: [
+          { text: "I kept that envelope right on my desk the whole time. " },
+          { fallacy: "falsecause", variants: [
+            "You know what, the count was fine until {loud}'s little cousin wandered in around 3:20. They show up, tickets go missing. Little kids grab things. You do the math.",
+            "Everything was fine until the office aide dropped off mail around 3:20. Mail shows up, tickets vanish. Coincidence? I don't think so."
+          ]},
+          { text: " I even offered to help recount everything. Would a guilty person do that?" }
+        ]
+      }
+    ]
+  },
+  {
+    id: "library", num: "006", title: "The Library Book Caper", hinted: false,
+    brief: "The rare pop-up book vanished from the library's locked display case during Friday free period. Three helpers were on duty. Three brand-new tricksters are working this case, Detective. Keep your field guide close.",
+    lesson: "{culprit} squeezed you into a fake either-or, then tried to drag the whole investigation onto a different topic. Real answers don't need the subject changed. {honest}'s checklist photo pinned the book in the case at 2:15, and {culprit} held the only key after that.",
+    bonusLesson: "{tangler} used the Hasty Hare, judging {honest} from one story about one other helper. One example, or even two, is never enough to judge a whole group. When someone says 'that's just how they always are,' the Hasty Hare is hopping nearby.",
+    pool: [
+      { name: "Ari", emoji: "📖" }, { name: "Jules", emoji: "🧩" },
+      { name: "Toni", emoji: "🎧" }, { name: "Pax", emoji: "🛹" }
+    ],
+    roles: [
+      {
+        key: "culprit", guilty: true,
+        intro: "Senior library helper. Held the display key during free period.",
+        statement: [
+          { text: "The case was locked every time I did my rounds, mostly. " },
+          { fallacy: "falsedilemma", variants: [
+            "Look, either that book grew legs and walked off, or {tangler} took it. Books don't walk. So there's your answer.",
+            "There are exactly two possibilities: a ghost took it, or it was {tangler}. Do you believe in ghosts? Didn't think so."
+          ]},
+          { fallacy: "redherring", variants: [
+            " And can we talk about the REAL problem here? The library closes way too early on Fridays. That's what somebody should be investigating.",
+            " Honestly, the bigger mystery is why the beanbag corner always smells like old cheese. Investigate THAT."
+          ]}
+        ]
+      },
+      {
+        key: "tangler", guilty: false,
+        intro: "Shelving helper. Reads in the beanbag corner every free period.",
+        statement: [
+          { text: "I never even touch the display case, it's not my job. " },
+          { fallacy: "hastygen", variants: [
+            "It was probably {honest}. New library helpers always mess things up. The last new helper lost the stapler, so there you go.",
+            "My money's on {honest}. New helpers break stuff, every single time. Remember the stapler? Exactly."
+          ]}
+        ]
+      },
+      {
+        key: "honest", guilty: false,
+        intro: "Newest library helper. Joined this month.",
+        statement: [
+          { fairTrap: true, variants: [
+            "This might sound funny, but I'm so nervous about the new job that I photograph my checklist every time I finish. My 2:15 photo shows the book still in the case.",
+            "It sounds silly, but new-job nerves make me photograph my checklist every shift. Friday's 2:15 photo shows the book right there in the case."
+          ]},
+          { text: " Only one person held the display key after 2:15." }
+        ]
+      }
+    ]
+  },
+  {
+    id: "snackstand", num: "007", title: "The Snack Stand Shortage", hinted: false,
+    brief: "The carnival snack stand's money box came up twelve dollars short after the lunch rush. Three volunteers worked the stand. Every trickster in the field guide is fair game now. Count the tricks, then decide with the facts.",
+    lesson: "{culprit} blamed a whole group of kids based on two old stories, then squeezed you into a fake either-or. {honest}'s snack tally showed exactly how much SHOULD have been in the box, and only {culprit} ever opened it.",
+    bonusLesson: "{tangler}'s pretzel-price rant was the Red Herring: a fishy topic-change with nothing to do with the missing money. Herrings aren't always hiding guilt. Sometimes people just love their soapbox. Toss the distraction, keep the question, and check the facts.",
+    pool: [
+      { name: "Frankie", emoji: "🍿" }, { name: "Micah", emoji: "🧃" },
+      { name: "Reese", emoji: "🥨" }, { name: "Sky", emoji: "🎪" }
+    ],
+    roles: [
+      {
+        key: "culprit", guilty: true,
+        intro: "Ran the cash box through the whole lunch rush.",
+        statement: [
+          { text: "I counted careful as anything, I swear. " },
+          { fallacy: "hastygen", variants: [
+            "If money's missing, look at the customers. Little kids swiped candy from this stand last year, twice actually, so little kids are obviously snatching money now too.",
+            "It was the customers, easy. Kids stole candy last year, two whole times. So kids steal. That's just the pattern."
+          ]},
+          { fallacy: "falsedilemma", variants: [
+            " Face it: either I'm lying, or {tangler}'s morning count was wrong. And I'm no liar, so the count was wrong.",
+            " There are two options here. Either the money floated out of the box, or {tangler} counted wrong this morning. Money doesn't float."
+          ]}
+        ]
+      },
+      {
+        key: "tangler", guilty: false,
+        intro: "Counted the starting cash at 10 a.m., then worked the grill.",
+        statement: [
+          { text: "The box had exactly forty dollars to start. I wrote it on the lid. " },
+          { fallacy: "redherring", variants: [
+            "But shouldn't somebody be asking why pretzel prices went up this year? A whole dollar more! THAT'S the real scandal at this carnival.",
+            "Honestly, the thing worth investigating is who decided popcorn costs three dollars now. Follow THAT money."
+          ]}
+        ]
+      },
+      {
+        key: "honest", guilty: false,
+        intro: "Handed out snacks beside the cash box all shift.",
+        statement: [
+          { fairTrap: true, variants: [
+            "This sounds nitpicky, but I make a tally mark for every snack I hand out. My marks add up to fifty-two dollars of sales, so the box should have held ninety-two.",
+            "It'll sound fussy, but I tally every single snack I serve on a paper scrap. The tally says fifty-two dollars in sales, so the box should have had ninety-two."
+          ]},
+          { text: " The box never left the table, and only one person opened it all shift." }
+        ]
+      }
+    ]
+  }
+];
+
+const RANKS = ["Junior Detective", "Detective", "Senior Detective", "Lead Detective", "Inspector", "Chief Inspector", "Master Sleuth", "Legendary Sleuth"];
+
+/* ================================================================
+   CASE ENGINE: shuffle identities into roles, pick text variants
+================================================================ */
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+function buildCase(tpl) {
+  const identities = shuffle(tpl.pool).slice(0, tpl.roles.length);
+  const nameByRole = {};
+  tpl.roles.forEach((role, i) => { nameByRole[role.key] = identities[i].name; });
+
+  const sub = (text) => text.replace(/\{(\w+)\}/g, (_, k) => nameByRole[k] || k);
+
+  let suspects = tpl.roles.map((role, i) => ({
+    name: identities[i].name,
+    emoji: identities[i].emoji,
+    guilty: role.guilty,
+    intro: sub(role.intro),
+    statement: role.statement.map((seg) => ({
+      text: sub(seg.variants ? pick(seg.variants) : seg.text),
+      fallacy: seg.fallacy || null,
+      fairTrap: !!seg.fairTrap
+    }))
+  }));
+  suspects = shuffle(suspects);
+
+  return {
+    id: tpl.id, num: tpl.num, title: tpl.title, hinted: tpl.hinted,
+    brief: sub(tpl.brief), lesson: sub(tpl.lesson), bonusLesson: sub(tpl.bonusLesson),
+    suspects,
+    totalTricks: suspects.reduce((n, s) => n + s.statement.filter((x) => x.fallacy).length, 0)
+  };
+}
+
+/* ================================================================
+   SAVE / LOAD
+================================================================ */
+const SAVE_KEY = "truth-sleuths-save-v1";
+function loadSave() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return { unlocked: [], solved: [] };
+    const d = JSON.parse(raw);
+    return { unlocked: d.unlocked || [], solved: d.solved || [] };
+  } catch (e) { return { unlocked: [], solved: [] }; }
+}
+function persist() {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      unlocked: [...S.unlocked], solved: [...S.solved]
+    }));
+  } catch (e) { /* storage unavailable; play session-only */ }
+}
+
+/* ================================================================
+   STATE
+================================================================ */
+const saved = loadSave();
+const S = {
+  screen: "title",
+  tplIdx: 0,
+  kase: null,
+  suspectIdx: 0,
+  charges: 3,
+  found: {},          // "si-segi" -> fallacyId
+  studied: new Set(), // guide entries studied for charge this case
+  unlocked: new Set(saved.unlocked),
+  solved: new Set(saved.solved),
+  picker: null,
+  boardOpen: false,
+  verdict: null,
+  guideFrom: "title",
+  toastTimer: null
+};
+
+function esc(str) {
+  return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function rank() { return RANKS[Math.min(S.solved.size, RANKS.length - 1)]; }
+function caseClues() { return Object.entries(S.found); }
+
+/* ================================================================
+   ACTIONS
+================================================================ */
+const TS = {
+  go(screen) {
+    S.screen = screen;
+    S.picker = null; S.boardOpen = false;
+    render();
+  },
+  startCase(idx) {
+    S.tplIdx = idx;
+    S.kase = buildCase(CASE_TEMPLATES[idx]);
+    S.suspectIdx = 0; S.charges = 3; S.found = {};
+    S.studied = new Set(); S.verdict = null;
+    TS.go("brief");
+  },
+  pickSuspect(i) { S.suspectIdx = i; render(); },
+  openPicker(si, segi) {
+    const key = si + "-" + segi;
+    if (S.found[key]) { flash("You already pinned this one to the evidence board."); return; }
+    if (S.charges === 0) {
+      flash("No magnifier charges left! Study a wanted poster in the Field Guide to earn one back.", "bad");
+      return;
+    }
+    const seg = S.kase.suspects[si].statement[segi];
+    const correct = seg.fallacy || FALLACY_IDS[0];
+    const others = shuffle(FALLACY_IDS.filter((f) => f !== correct)).slice(0, 3);
+    S.picker = { si, segi, seg, options: shuffle([correct, ...others]) };
+    render();
+  },
+  closePicker() { S.picker = null; render(); },
+  choose(choice) {
+    const { si, segi, seg } = S.picker;
+    S.picker = null;
+    if (choice === "fair") {
+      if (!seg.fallacy) {
+        flash("Sharp eye! Strange-sounding, but the reasoning is fair. No trick here.", "good");
+      } else { loseCharge("Hmm, that one IS a trick. Look again."); }
+      render(); return;
+    }
+    if (seg.fallacy && choice === seg.fallacy) {
+      S.found[si + "-" + segi] = choice;
+      S.unlocked.add(choice);
+      persist();
+      flash("Caught " + FALLACIES[choice].villain + "! Clue pinned to the board.", "good");
+    } else if (!seg.fallacy) {
+      loseCharge("That sentence was fair reasoning, not a trick.");
+    } else {
+      loseCharge("Not quite. That's a different kind of trick.");
+    }
+    render();
+  },
+  toggleBoard(open) { S.boardOpen = open; render(); },
+  openGuide(from) { S.guideFrom = from; TS.go("guide"); },
+  closeGuide() { TS.go(S.guideFrom === "interview" ? "interview" : "title"); },
+  studyEntry(fid) {
+    if (S.guideFrom === "interview" && S.charges < 3 && S.unlocked.has(fid) && !S.studied.has(fid)) {
+      S.studied.add(fid);
+      S.charges = Math.min(3, S.charges + 1);
+      flash("Good studying! +1 magnifier charge.", "good");
+      render();
+    }
+  },
+  accuse(si) {
+    const suspect = S.kase.suspects[si];
+    S.verdict = { correct: suspect.guilty, name: suspect.name };
+    if (suspect.guilty) { S.solved.add(S.kase.id); persist(); }
+    TS.go("result");
+  },
+  resetProgress() {
+    if (confirm("Erase all detective progress? Ranks, solved cases, and the field guide will reset.")) {
+      S.unlocked = new Set(); S.solved = new Set();
+      try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+      TS.go("title");
+    }
+  }
+};
+window.TS = TS;
+
+function loseCharge(msg) {
+  S.charges = Math.max(0, S.charges - 1);
+  flash(msg + (S.charges > 0
+    ? " Magnifier charges left: " + S.charges + "."
+    : " Out of charges! Study the Field Guide to earn one back."), "bad");
+}
+
+function flash(msg, kind) {
+  const slot = document.getElementById("toast-slot");
+  slot.innerHTML = '<div class="toast ' + (kind || "info") + '">' + esc(msg) + "</div>";
+  clearTimeout(S.toastTimer);
+  S.toastTimer = setTimeout(() => { slot.innerHTML = ""; }, 2800);
+}
+
+/* ================================================================
+   RENDER
+================================================================ */
+function render() {
+  document.getElementById("rank-chip").textContent = rank();
+  const app = document.getElementById("app");
+  const views = {
+    title: renderTitle, brief: renderBrief, interview: renderInterview,
+    accuse: renderAccuse, result: renderResult, guide: renderGuide
+  };
+  app.innerHTML = views[S.screen]() + renderOverlays();
+}
+
+function renderTitle() {
+  const posters = FALLACY_IDS.map((f) =>
+    '<div class="mini-poster ' + (S.unlocked.has(f) ? "" : "locked") + '"><span>' +
+    (S.unlocked.has(f) ? FALLACIES[f].emoji : "❓") + "</span></div>"
+  ).join("");
+  const buttons = CASE_TEMPLATES.map((c, i) => {
+    const locked = i > 0 && !S.solved.has(CASE_TEMPLATES[i - 1].id);
+    const done = S.solved.has(c.id);
+    return '<button class="btn primary" ' + (locked ? "disabled" : "") +
+      ' onclick="TS.startCase(' + i + ')">' + (done ? "✓ " : "") + "Case #" + c.num +
+      (locked ? " 🔒" : done ? " ↻" : "") + "</button>";
+  }).join("");
+  return '<main class="stage center">' +
+    '<div class="agency-sign"><div class="sign-eyebrow">EST. TODAY · ROOM 12</div>' +
+    "<h1>Truth<br>Sleuths</h1>" +
+    '<div class="sign-sub">Detective Agency</div></div>' +
+    '<p class="tagline">Nine sneaky tricksters are loose in town, hiding inside people\'s arguments. Spot the tricks. Crack the case. Solved cases reshuffle every time you replay them.</p>' +
+    '<div class="wanted-strip" aria-hidden="true">' + posters + "</div>" +
+    '<div class="btn-row">' + buttons +
+    '<button class="btn ghost" onclick="TS.openGuide(\'title\')">Field Guide</button></div>' +
+    '<button class="reset-link" onclick="TS.resetProgress()">Reset progress</button>' +
+    "</main>";
+}
+
+function renderBrief() {
+  const k = S.kase;
+  return '<main class="stage center"><div class="folder">' +
+    '<div class="folder-tab">CASE FILE</div>' +
+    '<div class="stamp">CASE #' + k.num + "</div>" +
+    "<h2>" + esc(k.title) + "</h2>" +
+    "<p>" + esc(k.brief) + "</p>" +
+    '<div class="brief-hint">' +
+    (k.hinted
+      ? "Training wheels on: sneaky sentences are underlined. Tap one, then name the trick."
+      : "No underlines this time. Tap ANY sentence you think is sneaky. Some odd sentences are fair reasoning!") +
+    "</div>" +
+    '<button class="btn primary" onclick="TS.go(\'interview\')">Start interviews →</button>' +
+    "</div></main>";
+}
+
+function renderInterview() {
+  const k = S.kase;
+  const clues = caseClues();
+  const charges = [0, 1, 2].map((i) =>
+    '<span class="chg' + (i < S.charges ? " on" : "") + '">🔍</span>').join("");
+  const tabs = k.suspects.map((s, i) =>
+    '<button class="tab' + (i === S.suspectIdx ? " active" : "") + '" onclick="TS.pickSuspect(' + i + ')">' +
+    '<span class="face">' + s.emoji + "</span>" + esc(s.name) + "</button>").join("");
+
+  const s = k.suspects[S.suspectIdx];
+  const speech = s.statement.map((seg, j) => {
+    const key = S.suspectIdx + "-" + j;
+    const tappable = k.hinted ? !!seg.fallacy : true;
+    if (!tappable) return "<span>" + esc(seg.text) + "</span>";
+    const caught = S.found[key];
+    const cls = "seg " + (k.hinted ? "hinted" : "quiet") + (caught ? " caught" : "");
+    const tag = caught
+      ? '<span class="caught-tag">' + FALLACIES[caught].emoji + " " + FALLACIES[caught].villain + "</span>"
+      : "";
+    return '<button class="' + cls + '" onclick="TS.openPicker(' + S.suspectIdx + "," + j + ')">' +
+      esc(seg.text) + tag + "</button>";
+  }).join("");
+
+  return '<main class="stage">' +
+    '<div class="hud"><div class="charges" title="Magnifier charges">' + charges + "</div>" +
+    '<div class="clue-count">Clues: ' + clues.length + "/" + k.totalTricks + "</div>" +
+    '<button class="btn tiny primary" onclick="TS.toggleBoard(true)">📌 Evidence</button>' +
+    '<button class="btn tiny primary" onclick="TS.openGuide(\'interview\')">📖 Guide</button></div>' +
+    '<div class="suspect-tabs">' + tabs + "</div>" +
+    '<div class="interview-card"><div class="suspect-head">' +
+    '<div class="portrait">' + s.emoji + "</div><div>" +
+    '<div class="s-name">' + esc(s.name) + "</div>" +
+    '<div class="s-intro">' + esc(s.intro) + "</div></div></div>" +
+    '<div class="speech">' + speech + "</div></div>" +
+    '<div class="btn-row"><button class="btn danger" onclick="TS.go(\'accuse\')">Make an accusation ⚖️</button></div>' +
+    "</main>";
+}
+
+function renderAccuse() {
+  const cards = S.kase.suspects.map((s, i) => {
+    const n = caseClues().filter(([k]) => k.startsWith(i + "-")).length;
+    return '<button class="accuse-card" onclick="TS.accuse(' + i + ')">' +
+      '<div class="portrait big">' + s.emoji + "</div>" +
+      '<div class="s-name">' + esc(s.name) + "</div>" +
+      '<div class="s-clues">' + n + " trick" + (n === 1 ? "" : "s") + " caught</div></button>";
+  }).join("");
+  return '<main class="stage center">' +
+    '<h2 class="accuse-title">Who\'s hiding the truth?</h2>' +
+    '<p class="accuse-sub">Check your evidence. Who used sneaky tricks instead of facts, and had the chance to do it?</p>' +
+    '<div class="accuse-grid">' + cards + "</div>" +
+    '<button class="btn ghost" onclick="TS.go(\'interview\')">← Back to interviews</button>' +
+    "</main>";
+}
+
+function renderResult() {
+  const v = S.verdict, k = S.kase;
+  const isLast = S.tplIdx + 1 >= CASE_TEMPLATES.length;
+  let inner;
+  if (v.correct) {
+    inner = "<h2>It was " + esc(v.name) + "!</h2><p>" + esc(k.lesson) + "</p>" +
+      '<div class="bonus"><div class="bonus-label">🕵️ SLEUTH\'S SECRET</div><p>' + esc(k.bonusLesson) + "</p></div>" +
+      '<div class="btn-row">' +
+      (isLast
+        ? '<div class="all-clear">🏆 All current cases closed, ' + esc(rank()) + '. Replay any case for a fresh shuffle!</div>'
+        : '<button class="btn primary" onclick="TS.startCase(' + (S.tplIdx + 1) + ')">Next case →</button>') +
+      '<button class="btn ghost" onclick="TS.go(\'title\')">Agency home</button></div>';
+  } else {
+    inner = "<h2>" + esc(v.name) + " was innocent.</h2>" +
+      "<p>Innocent suspects give facts you can check. Look for the suspect whose story is built on tricks instead, and think about who had the chance. Review your evidence board and try again.</p>" +
+      '<div class="btn-row"><button class="btn primary" onclick="TS.go(\'interview\')">← Re-open the case</button></div>';
+  }
+  return '<main class="stage center"><div class="folder ' + (v.correct ? "win" : "miss") + '">' +
+    '<div class="stamp big-stamp">' + (v.correct ? "CASE CLOSED" : "NOT QUITE") + "</div>" + inner + "</div></main>";
+}
+
+function renderGuide() {
+  const canStudy = S.guideFrom === "interview" && S.charges < 3;
+  const posters = FALLACY_IDS.map((f) => {
+    const open = S.unlocked.has(f);
+    const F = FALLACIES[f];
+    if (!open) {
+      return '<button class="poster locked"><div class="poster-head">WANTED</div>' +
+        '<div class="poster-emoji">❓</div><div class="poster-name">Unknown Trickster</div>' +
+        '<div class="poster-def">Still at large. Crack cases to identify.</div></button>';
+    }
+    return '<button class="poster" onclick="TS.studyEntry(\'' + f + '\')">' +
+      '<div class="poster-head">WANTED</div>' +
+      '<div class="poster-emoji">' + F.emoji + "</div>" +
+      '<div class="poster-name">' + F.villain + "</div>" +
+      '<div class="poster-real">a.k.a. ' + F.real + "</div>" +
+      '<div class="poster-def">' + F.def + "</div>" +
+      '<div class="poster-ex">' + F.example + "</div>" +
+      '<div class="poster-tip">💡 ' + F.tip + "</div></button>";
+  }).join("");
+  return '<main class="stage">' +
+    '<h2 class="guide-title">The Sneaky Nine · Field Guide</h2>' +
+    '<p class="guide-sub">Catch a trick in a case to unlock its wanted poster.' +
+    (canStudy ? " Study an unlocked poster to earn back a magnifier charge." : "") + "</p>" +
+    '<div class="poster-grid">' + posters + "</div>" +
+    '<div class="btn-row"><button class="btn primary" onclick="TS.closeGuide()">← Back</button></div>' +
+    "</main>";
+}
+
+function renderOverlays() {
+  let html = "";
+  if (S.picker) {
+    const p = S.picker;
+    const cards = p.options.map((f) =>
+      '<button class="fallacy-card" onclick="TS.choose(\'' + f + '\')">' +
+      '<span class="fc-emoji">' + FALLACIES[f].emoji + "</span>" +
+      '<span class="fc-name">' + FALLACIES[f].villain + "</span>" +
+      '<span class="fc-def">' + FALLACIES[f].def + "</span></button>").join("");
+    const fair = S.kase.hinted ? "" :
+      '<button class="fallacy-card fair" onclick="TS.choose(\'fair\')">' +
+      '<span class="fc-emoji">✅</span><span class="fc-name">Fair reasoning</span>' +
+      '<span class="fc-def">Odd maybe, but no trick here.</span></button>';
+    html += '<div class="overlay" onclick="TS.closePicker()"><div class="modal" onclick="event.stopPropagation()">' +
+      '<div class="modal-eyebrow">SUSPICIOUS STATEMENT</div>' +
+      "<blockquote>\u201C" + esc(p.seg.text.trim()) + "\u201D</blockquote>" +
+      '<div class="modal-q">What kind of trick is this?</div>' +
+      '<div class="cards">' + cards + fair + "</div>" +
+      '<button class="btn ghost tiny" onclick="TS.closePicker()">Never mind</button></div></div>';
+  }
+  if (S.boardOpen) {
+    const clues = caseClues();
+    const pins = clues.length === 0
+      ? '<p class="empty">No clues pinned yet. Tap suspicious sentences during interviews.</p>'
+      : '<div class="pins">' + clues.map(([key, f]) => {
+          const si = parseInt(key.split("-")[0], 10);
+          const s = S.kase.suspects[si];
+          return '<div class="pin-note"><div class="pin">📍</div>' +
+            '<div class="pin-who">' + s.emoji + " " + esc(s.name) + "</div>" +
+            '<div class="pin-what">used ' + FALLACIES[f].emoji + " <b>" + FALLACIES[f].villain + "</b></div></div>";
+        }).join("") + "</div>";
+    html += '<div class="overlay" onclick="TS.toggleBoard(false)"><div class="modal board" onclick="event.stopPropagation()">' +
+      '<div class="modal-eyebrow">📌 EVIDENCE BOARD</div>' + pins +
+      '<button class="btn primary tiny" onclick="TS.toggleBoard(false)">Back to interviews</button></div></div>';
+  }
+  return html;
+}
+
+render();
+
+/* Service worker */
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
